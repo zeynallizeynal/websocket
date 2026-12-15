@@ -240,14 +240,13 @@ setClientId(clientId);
 
 function connectToWebsocket(username) {
   if (clientId != null) return;
-  const url = new URL("http://localhost:3000/");
+  var url = new URL("http://localhost:3000");
   url.searchParams.set("username", username);
   socket = new WebSocket(url);
 
   socket.addEventListener("message", function socketMessageListener(event) {
     let data = JSON.parse(event.data);
     console.log("[WEBSOCKET] Message received: ", data);
-    setClientId(data.clientId);
   });
   socket.addEventListener("open", function openListener() {
     console.log("[WEBSOCKET] Connected!");
