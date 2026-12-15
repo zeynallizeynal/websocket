@@ -183,7 +183,9 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .connect-form input, .connect-form button { width: 100%; min-height: 44px; border-radius: 11px; }
 .connect-form input { padding: 10px 12px; border: 1px solid #ddd8e9; background: #f8f7fb; color: inherit; }
 .connect-form button { margin-top: 8px; padding: 10px 14px; border: 0; background: var(--accent); color: #fff; font-weight: 650; }
-.connect-form button:hover { background: #4831ad; }
+.connect-form button:hover:not(:disabled) { background: #4831ad; }
+.connect-form button:disabled { background: #eee9fa; color: #77708c; cursor: default; }
+#signup-status { color: var(--muted); font-size: 0.85rem; }
 
 @media (max-width: 680px) {
   body { padding: 0; }

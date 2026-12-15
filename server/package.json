@@ -1,29 +1,32 @@
 {
-  "name": "websocket",
-  "version": "1.0.0",
-  "description": "",
-  "main": "src/app.js",
-  "scripts": {
-    "dev": "nodemon src/app.js | pino-pretty -c"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "dependencies": {
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "pg": "^8.23.1",
-    "pino": "^10.4.0",
-    "pino-http": "^11.0.0",
-    "pug": "^3.0.4",
-    "ws": "^8.23.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.17.0",
-    "globals": "^17.15.0",
-    "nodemon": "^3.1.14",
-    "pino-pretty": "^13.2.0"
-  }
+    "name": "websocket",
+    "version": "1.0.0",
+    "description": "",
+    "main": "src/app.js",
+    "scripts": {
+        "dev": "nodemon src/app.js | pino-pretty -c",
+        "format": "npx prettier --write ."
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "module",
+    "dependencies": {
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "pg": "^8.23.1",
+        "pino": "^10.4.0",
+        "pino-http": "^11.0.0",
+        "pug": "^3.0.4",
+        "ws": "^8.23.2",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.0",
+        "nodemon": "^3.1.14",
+        "pino-pretty": "^13.2.0",
+        "prettier": "^3.10.3"
+    }
 }

@@ -101,11 +101,16 @@
           <path d="M9 11.5h7m-7 3h4" />
         </svg>
       </div>
-      <h2 id="connect-title">Connect to chat</h2>
-      <form id="connect-form" class="connect-form">
-        <label for="connect-name">Your name</label>
+      <h2 id="connect-title">Sign up for chat</h2>
+      <form id="connect-form" class="connect-form" method="dialog">
+        <label for="connect-name">Name</label>
         <input id="connect-name" name="name" type="text" autocomplete="name" pattern=".*\S.*" required autofocus />
-        <button type="submit">Connect</button>
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" autocomplete="email" required />
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" required />
+        <button id="signup-button" type="submit" disabled>Sign up</button>
+        <p id="signup-status" role="status">Connecting to server…</p>
       </form>
     </dialog>
   </body>

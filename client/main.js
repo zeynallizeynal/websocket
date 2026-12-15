@@ -1,6 +1,3 @@
-let clientId = null;
-let socket = null;
-
 const users = [
   {
     id: "maya",
@@ -87,7 +84,8 @@ const sendStatus = document.querySelector("#send-status");
 const backButton = document.querySelector("#back-button");
 const connectDialog = document.querySelector("#connect-dialog");
 const connectForm = document.querySelector("#connect-form");
-const connectName = document.querySelector("#connect-name");
+const signupButton = document.querySelector("#signup-button");
+const signupStatus = document.querySelector("#signup-status");
 
 const timeFormat = new Intl.DateTimeFormat("en", {
   hour: "numeric",
@@ -101,21 +99,7 @@ const userButtons = new Map();
 const drafts = new Map();
 let activeUser = users[0];
 
-function setClientId(id) {
-  clientId = id;
-  if (clientId === null && !connectDialog.open) connectDialog.showModal();
-  if (clientId !== null && connectDialog.open) connectDialog.close();
-}
-
 connectDialog.addEventListener("cancel", (event) => event.preventDefault());
-
-connectForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = connectName.value.trim();
-  if (!name) return;
-
-  connectToWebsocket(name);
-});
 
 function createElement(tag, className, text = "") {
   const element = document.createElement(tag);
@@ -236,19 +220,52 @@ chatDate.textContent = `Today, ${dateFormat.format(new Date())}`;
 users.forEach(addUser);
 selectUser(activeUser);
 chatScroll.scrollTop = chatScroll.scrollHeight;
-setClientId(clientId);
+connectDialog.showModal();
 
-function connectToWebsocket(username) {
-  if (clientId != null) return;
-  var url = new URL("http://localhost:3000");
-  url.searchParams.set("username", username);
-  socket = new WebSocket(url);
+const socketUrl = new URL("ws://localhost:3000");
+// The current server requires a username before signup details are available.
+socketUrl.searchParams.set("username", "signup");
+const socket = new WebSocket(socketUrl);
 
-  socket.addEventListener("message", function socketMessageListener(event) {
-    let data = JSON.parse(event.data);
-    console.log("[WEBSOCKET] Message received: ", data);
-  });
-  socket.addEventListener("open", function openListener() {
-    console.log("[WEBSOCKET] Connected!");
-  });
+socket.addEventListener("open", () => {
+  signupButton.disabled = false;
+  signupStatus.textContent = "Connected to server.";
+});
+
+function showDisconnected() {
+  signupButton.disabled = true;
+  signupStatus.textContent = "WebSocket disconnected. Reload to try again.";
 }
+
+socket.addEventListener("error", showDisconnected);
+socket.addEventListener("close", showDisconnected);
+
+socket.addEventListener("message", (event) => {
+  let data = event.data;
+  try {
+    data = JSON.parse(event.data);
+  } catch {
+    // Keep plain-text and binary responses visible while debugging.
+  }
+  console.log("[WEBSOCKET] Message received:", data);
+});
+
+connectForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (socket.readyState !== WebSocket.OPEN) return;
+
+  const formData = new FormData(connectForm);
+  const name = formData.get("name").trim();
+  if (!name) return;
+
+  socket.send(JSON.stringify({
+    type: "signup",
+    payload: {
+      name,
+      email: formData.get("email").trim(),
+      password: formData.get("password"),
+    },
+  }));
+  connectForm.elements.password.value = "";
+  signupStatus.textContent = "Signup request sent.";
+});
