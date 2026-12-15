@@ -1,24 +1,29 @@
 import express from "express";
+import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
-import path from "node:path";
 import { cwd } from "node:process";
 import { WebSocketServer } from "ws";
+import pinoHttp from "pino-http";
 
-var app = express();
+import { logger } from "./logger.js";
+
+const app = express();
 app.set("view engine", "pug");
+
+// middlewares
 app.use(express.static(path.join(cwd(), "public")));
+app.use(pinoHttp({ logger }));
 
 app.get("/", function homePageHandler(req, res) {
   res.render("index", { title: "Express Websockets" });
 });
 
-var server = createServer(app);
-var wss = new WebSocketServer({ noServer: true });
+const server = createServer(app);
+const wss = new WebSocketServer({ noServer: true });
 
-var chats = {}; // [clientId, chatObject]
-var users = {};
-var clients = {};
+const users = {};
+const clients = {};
 
 function deleteUser(id) {
   users[id].disconnectedAt = new Date().toISOString();
@@ -34,8 +39,8 @@ function createUser(id, obj, ws) {
 }
 
 server.on("upgrade", function serverUpgradeRequest(req, socket, head) {
-  var { searchParams } = new URL(req.url);
-  var username = searchParams.get("username") || "";
+  const { searchParams } = new URL(req.url);
+  const username = searchParams.get("username") || "";
   if (!username) {
     socket.emit("error", {
       message: "Username is required",
@@ -45,7 +50,7 @@ server.on("upgrade", function serverUpgradeRequest(req, socket, head) {
     return;
   }
   wss.handleUpgrade(req, socket, head, function wsUpgradeHandler(ws) {
-    var clientId = randomUUID();
+    const clientId = randomUUID();
     ws.id = clientId;
     createUser(clientId, { username }, ws);
 
