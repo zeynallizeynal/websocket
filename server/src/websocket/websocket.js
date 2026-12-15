@@ -48,16 +48,28 @@ export function websocketUpgrader(wss) {
                     delete clients[clientId];
                 });
 
-                ws.on("message", ws_messageHandler(ws))
+                ws.on('message', function messageListener(data, isBinary) {
+                    console.log(data, isBinary)
+                    const rawText = isBinary ? data : data.toString('utf8');
+
+                    try {
+                        const msg = JSON.parse(rawText);
+
+                        console.log('message:', msg);
+                    } catch (err) {
+                        console.log(err)
+                        ws.send(JSON.stringify({ error: 'Malformed JSON' }));
+                    }
+                });
             },
         );
     };
 }
 
 function ws_messageHandler(ws) {
-    return function(msg) {
-        console.log(msg);
-    }
+    return function (msg) {
+        console.log(JSON.stringify(msg.data));
+    };
 }
 
 async function ws_initLoad(ws) {

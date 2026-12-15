@@ -19,7 +19,7 @@ export async function auth_signUp(payload) {
             tokenHash: tokenHash,
             expiresAt: new Date(new Date() + 5 * 60 * 1000),
         });
-        return { rawToken, user };
+        return { rawToken, user, session };
     } catch (e) {
         await db.query('ROLLBACK');
         throw e;

@@ -18,7 +18,3 @@ export const db = new Pool({
         logger.info('[DATABASE] Connected to database');
     },
 });
-
-db.on('error', function dbErrorListener(err) {
-    logger.error({ err }, '[DATABASE] Error occurred');
-});
