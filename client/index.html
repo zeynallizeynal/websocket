@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Messages</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <main class="messenger" aria-label="Messenger">
+      <aside class="sidebar" aria-labelledby="messages-title">
+        <div class="sidebar-heading">
+          <div class="app-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.3-3.3A7.5 7.5 0 1 1 20 11.5Z"
+              />
+              <path d="M9 11.5h7m-7 3h4" />
+            </svg>
+          </div>
+          <h1 id="messages-title">Messages</h1>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="5.5" />
+            <path d="m15 15 4 4" />
+          </svg>
+          <input
+            id="user-search"
+            type="search"
+            placeholder="Find a conversation"
+            aria-label="Find a conversation"
+          />
+        </label>
+        <ul id="user-list" class="user-list" aria-label="Conversations"></ul>
+        <p id="no-users" class="no-users" role="status" hidden>
+          No conversations found.
+        </p>
+      </aside>
+
+      <section class="conversation" aria-labelledby="chat-name">
+        <header class="chat-header">
+          <button
+            id="back-button"
+            class="icon-button back-button"
+            type="button"
+            aria-label="Back to conversations"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5m6 6-6-6 6-6" />
+            </svg>
+          </button>
+          <span id="chat-avatar" class="avatar" aria-hidden="true"></span>
+          <div>
+            <h2 id="chat-name"></h2>
+            <p id="chat-status" class="chat-status"></p>
+          </div>
+        </header>
+        <div
+          id="chat-scroll"
+          class="chat-scroll"
+          role="region"
+          aria-label="Chat history"
+          tabindex="0"
+        >
+          <div id="chat-date" class="chat-date"></div>
+          <ol id="message-list" class="message-list" aria-label="Messages"></ol>
+        </div>
+        <footer class="composer-area">
+          <form id="composer" class="composer">
+            <input
+              id="message-input"
+              type="text"
+              placeholder="Write a message…"
+              aria-label="Message"
+              autocomplete="off"
+              required
+            />
+            <button
+              id="send-button"
+              class="icon-button send-button"
+              type="submit"
+              aria-label="Send message"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m21 3-7 18-4-7-7-4 18-7Zm0 0L10 14" />
+              </svg>
+            </button>
+          </form>
+          <span id="send-status" class="visually-hidden" role="status"></span>
+        </footer>
+      </section>
+    </main>
+
+    <dialog id="connect-dialog" class="connect-dialog" aria-labelledby="connect-title">
+      <div class="app-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.3-3.3A7.5 7.5 0 1 1 20 11.5Z" />
+          <path d="M9 11.5h7m-7 3h4" />
+        </svg>
+      </div>
+      <h2 id="connect-title">Connect to chat</h2>
+      <form id="connect-form" class="connect-form">
+        <label for="connect-name">Your name</label>
+        <input id="connect-name" name="name" type="text" autocomplete="name" pattern=".*\S.*" required autofocus />
+        <button type="submit">Connect</button>
+      </form>
+    </dialog>
+  </body>
+</html>
