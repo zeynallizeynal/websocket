@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 export async function generateSessionToken() {
     const rawToken = crypto.randomBytes(32).toString('base64url');
 

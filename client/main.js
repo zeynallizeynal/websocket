@@ -224,7 +224,7 @@ connectDialog.showModal();
 
 const socketUrl = new URL("ws://localhost:3000");
 // The current server requires a username before signup details are available.
-socketUrl.searchParams.set("username", "signup");
+// socketUrl.searchParams.set("username", "signup");
 const socket = new WebSocket(socketUrl);
 
 socket.addEventListener("open", () => {
@@ -259,7 +259,7 @@ connectForm.addEventListener("submit", (event) => {
   if (!name) return;
 
   socket.send(JSON.stringify({
-    type: "signup",
+    type: "auth.signup",
     payload: {
       name,
       email: formData.get("email").trim(),

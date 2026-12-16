@@ -1,6 +1,6 @@
 import { db } from '../db.js';
 import { session_insertSchema } from './schema.js';
-import { WebSocketError, WebSocketErrors } from '../websocket/error.js';
+import { WsError } from '../websocket/error.js';
 
 export async function session_findAllQuery(userId) {
     if (!userId) {
@@ -29,10 +29,7 @@ export async function session_insertQuery(payload) {
     );
 
     if (res.rows === 0) {
-        throw new WebSocketError(
-            'Insertion failed',
-            WebSocketErrors.DatabaseError,
-        );
+        throw new WsError('[DATABASE] Insertion failed');
     }
     return res.rows[0];
 }

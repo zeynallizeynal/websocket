@@ -9,7 +9,7 @@ export async function hashPassword(str) {
     return `${salt}:${derivedKey.toString('hex')}`;
 }
 
-async function verifyPassword(hash, plain) {
+export async function verifyPassword(hash, plain) {
     const [salt, key] = hash.split(':');
     const keyBuffer = Buffer.from(key, 'hex');
     const derivedKey = await scryptAsync(plain, salt, 64);
