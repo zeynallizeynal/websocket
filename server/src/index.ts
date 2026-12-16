@@ -1,23 +1,34 @@
+import "reflect-metadata"
 import express from 'express';
 import { createServer } from 'node:http';
-import { WebSocketServer } from 'ws';
-import pinoHttp from 'pino-http';
-
+import { pinoHttp } from 'pino-http';
 import { logger } from './logger.js';
-import { db } from './db.js';
-import { websocketUpgrader } from './websocket/websocket.js';
+import { AppDataSource } from './data-source.js';
+import { WebSocketApplication } from './websocket/websocket.js';
+import { ConnectionRegistry } from './websocket/connection.js';
 
 const app = express();
-app.set('view engine', 'pug');
+
+try {
+    AppDataSource.initialize().then(function () {
+        logger.info('[DATABASE] Data Source has been initialized!');
+    });
+} catch (error) {
+    logger.error(
+        { error },
+        '[DATABASE] Error during Data Source initialization',
+        error,
+    );
+}
 
 // middlewares
-// app.use(express.static(path.join(cwd(), "public")));
 app.use(pinoHttp({ logger }));
 
+const connRegistry = new ConnectionRegistry();
 const server = createServer(app);
-const wss = new WebSocketServer({ noServer: true });
+const wss = new WebSocketApplication(connRegistry);
 
-server.on('upgrade', websocketUpgrader(wss));
+server.on('upgrade', wss.upgrade);
 
 server.listen(3000, function serverListener() {
     logger.info('[SERVER] Server is listening on 3000');
@@ -30,19 +41,19 @@ let isShuttingDown = false;
 app.use(function shutdownHandler(req, res, next) {
     if (isShuttingDown) {
         res.set('Connection', 'close');
-        return res.statusCode(503).send('Server is shutting down...');
+        return res.status(503).send('Server is shutting down...');
     }
     next();
 });
 
-async function shutdown(signal) {
+async function shutdown(signal: string) {
     if (isShuttingDown) return;
     isShuttingDown = true;
-    console.log(`Received ${signal}. Starting graceful shutdown...`);
+    logger.info(`Received ${signal}. Starting graceful shutdown...`);
 
     // force exit if cleanup hangs past the orchestrator's grace period
     const forceExitTimeout = setTimeout(function forceShutdown() {
-        console.error(
+        logger.error(
             'Could not close connections in time, forcefully shutting down',
         );
         process.exit(1);
@@ -52,18 +63,21 @@ async function shutdown(signal) {
     // stop accepting new connections and wait for active requests to finish
     server.close(async function onServerClose(err) {
         if (err) {
-            logger.fatal('[SERVER] Error closing HTTP server:', err);
+            logger.fatal({ err }, '[SERVER] Error closing HTTP server');
             process.exit(1);
         }
 
         try {
             // close external resources and services
-            await db.end();
-            wss.close();
+            await AppDataSource.destroy();
+            wss.destroy();
             logger.info('[SERVER] All resources closed. Exiting cleanly.');
             process.exit(0);
         } catch (cleanupErr) {
-            logger.error('[SERVER] Error during resource cleanup:', cleanupErr);
+            logger.error(
+                { err: cleanupErr },
+                '[SERVER] Error during resource cleanup',
+            );
             process.exit(1);
         }
     });

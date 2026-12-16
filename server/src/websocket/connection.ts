@@ -1,49 +1,60 @@
 import { randomUUID } from 'node:crypto';
+import { WebSocket } from 'ws';
+import { Session } from '../entities/Session.js';
+import { User } from '../entities/User.js';
 
 // session management
 // for authenticated users
 export class ConnectionRegistry {
+    public bySession: Map<string, Set<Connection>>;
+    public byUser: Map<string, Set<Connection>>;
     constructor() {
         this.bySession = new Map();
         this.byUser = new Map();
     }
 
-    add(conn) {
-        this.#addTo(this.bySession, conn.session.id, conn);
-        this.#addTo(this.byUser, conn.user.id, conn);
+    add(conn: Connection) {
+        this.#addTo(this.bySession, conn.session!.id, conn);
+        this.#addTo(this.byUser, conn.user!.id, conn);
     }
 
-    remove(conn) {
+    remove(conn: Connection) {
         if (!conn.session) return;
         this.#removeFrom(this.bySession, conn.session.id, conn);
-        this.#removeFrom(this.byUser, conn.user.id, conn);
+        if (conn.user) {
+            this.#removeFrom(this.byUser, conn.user.id, conn);
+        }
     }
-    sendToUser(userId, msg) {
+    sendToUser(userId: string, msg: string) {
         for (const conn of this.byUser.get(userId) ?? []) {
             conn.send(msg);
         }
     }
 
-    revokeUser(userId) {
+    revokeUser(userId: string) {
         const arr = [...(this.byUser.get(userId) ?? [])];
         for (const conn of arr) {
             conn.close(4401, 'session revoked');
         }
     }
 
-    revokeSession(sessionId) {
+    revokeSession(sessionId: string) {
         const arr = [...(this.bySession.get(sessionId) ?? [])];
         for (const conn of arr) {
             conn.close(4401, 'session revoked');
         }
     }
 
-    #addTo(map, key, conn) {
+    #addTo(map: Map<string, Set<Connection>>, key: string, conn: Connection) {
         if (!map.has(key)) map.set(key, new Set());
-        map.get(key).add(conn);
+        map.get(key)?.add(conn);
     }
 
-    #removeFrom(map, key, conn) {
+    #removeFrom(
+        map: Map<string, Set<Connection>>,
+        key: string,
+        conn: Connection,
+    ) {
         const set = map.get(key);
         if (!set) return;
         set.delete(conn);
@@ -52,10 +63,17 @@ export class ConnectionRegistry {
 }
 
 export class Connection {
-    constructor(ws, registry) {
+    public id: string;
+    public ws: WebSocket;
+    public session: Pick<Session, 'id' | 'expiresAt'> | null;
+    public user: Pick<User, 'id'> | null;
+
+    constructor(
+        ws: WebSocket,
+        private readonly registry: ConnectionRegistry,
+    ) {
         this.id = randomUUID();
         this.ws = ws;
-        this.registry = registry;
         this.session = null;
         this.user = null;
     }
@@ -64,7 +82,7 @@ export class Connection {
         return this.session != null;
     }
 
-    authenticate(session, user) {
+    authenticate(session: Session, user: User) {
         if (this.session) this.logout();
         this.session = { id: session.id, expiresAt: session.expiresAt };
         this.user = { id: user.id };
@@ -77,13 +95,13 @@ export class Connection {
         this.user = null;
     }
 
-    send(msg) {
+    send(msg: unknown) {
         if (this.ws.readyState === this.ws.OPEN) {
             this.ws.send(JSON.stringify(msg));
         }
     }
 
-    close(code, reason) {
+    close(code: number, reason: string | Buffer) {
         this.ws.close(code, reason);
     }
 }
