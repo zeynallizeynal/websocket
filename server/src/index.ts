@@ -1,4 +1,4 @@
-import "reflect-metadata"
+import 'reflect-metadata';
 import express from 'express';
 import { createServer } from 'node:http';
 import { pinoHttp } from 'pino-http';
@@ -28,7 +28,7 @@ const connRegistry = new ConnectionRegistry();
 const server = createServer(app);
 const wss = new WebSocketApplication(connRegistry);
 
-server.on('upgrade', wss.upgrade);
+server.on('upgrade', wss.upgrade.bind(wss));
 
 server.listen(3000, function serverListener() {
     logger.info('[SERVER] Server is listening on 3000');
