@@ -4,10 +4,12 @@ import { SessionDto } from '../session/SessionDto.js';
 
 export class AuthDto {
     @Expose()
-    @Type(() => UserDto)
-    user: UserDto;
+    userId: string;
 
     @Expose()
-    @Type(() => SessionDto)
-    session: SessionDto;
+    sessionId: string;
+
+    @Expose()
+    sessionExpiresAt: Date;
 }
+ 

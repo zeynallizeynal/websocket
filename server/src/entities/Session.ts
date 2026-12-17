@@ -7,10 +7,10 @@ export class Session extends BaseEntity {
     @Column('varchar', { name: 'token_hash', unique: true })
     tokenHash: string;
 
-    @Column('timestamp', { name: 'expires_at' })
+    @Column('timestamptz', { name: 'expires_at' })
     expiresAt: Date;
 
-    @Column('timestamp', {
+    @Column('timestamptz', {
         name: 'last_active_at',
         default: () => 'CURRENT_TIMESTAMP',
     })

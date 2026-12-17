@@ -16,6 +16,6 @@ export class User extends BaseEntity {
     @UpdateDateColumn({ nullable: true, name: 'updated_at' })
     updatedAt: Date;
 
-    @OneToMany(() => Session, (session) => session.user)
+    @OneToMany(() => Session, (session) => session.user, {cascade: true})
     sessions: Session[];
 }

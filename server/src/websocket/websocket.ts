@@ -16,6 +16,8 @@ import {
 import { logger } from '../logger.js';
 import { Connection, ConnectionRegistry } from './connection.js';
 import { WsHandlers } from './handlers.js';
+import { formatErrors } from '../utils/formatter.js';
+import { WsError } from './error.js';
 
 class WsValidMessage {
     constructor(data: any) {
@@ -72,19 +74,12 @@ export class WebSocketApplication {
         raw: RawData,
         isBinary: boolean,
     ) {
-        const data = isBinary ? raw : raw.toString('utf-8');
-        const msg = new WsValidMessage(data);
-        const errors = await validate(msg);
-        if (errors.length > 0) {
-            // validation failed
-            conn.send({
-                type: 'error',
-                message: 'Validation failed',
-                errors: errors.flatMap(
-                    (e) => e.constraints && Object.values(e.constraints),
-                ),
-            });
-        } else {
+        try {
+            const data = isBinary ? raw : raw.toString('utf-8');
+            const parsed = JSON.parse(data.toString());
+            const msg = new WsValidMessage(parsed);
+            await validateOrReject(msg);
+
             // validation passed
             const handler = WsHandlers[msg.type as keyof typeof WsHandlers];
             if (handler == null) {
@@ -94,7 +89,26 @@ export class WebSocketApplication {
                 });
                 return;
             }
-            handler.handle(conn, msg.payload);
+            await handler.handle(conn, msg.payload);
+        } catch (err) {
+            logger.error({ err }, 'Message error');
+            if (Array.isArray(err) && err[0] instanceof ValidationError) {
+                conn.send({
+                    type: 'error',
+                    message: 'Validation failed',
+                    errors: formatErrors(err),
+                });
+            } else if (err instanceof WsError) {
+                conn.send({
+                    type: 'error',
+                    message: err.message,
+                });
+            } else {
+                conn.send({
+                    type: 'error',
+                    message: 'Malformed JSON. Message must be in JSON shape',
+                });
+            }
         }
     }
 }

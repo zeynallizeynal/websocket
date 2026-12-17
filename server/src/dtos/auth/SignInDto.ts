@@ -1,15 +1,15 @@
-import { IsEmail, IsNotEmpty, Min } from 'class-validator';
+import { IsEmail, IsNotEmpty } from 'class-validator';
 
 export class SignInDto {
     constructor(data: any) {
-        this.email = data.email;
-        this.password = data.password;
+        this.email = data?.email;
+        this.password = data?.password;
     }
 
+    @IsNotEmpty()
     @IsEmail({}, { message: 'Invalid email' })
     email: string;
 
     @IsNotEmpty()
-    @Min(1, { message: 'Required' })
     password: string;
 }
