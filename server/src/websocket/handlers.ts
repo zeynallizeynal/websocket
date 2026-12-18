@@ -1,36 +1,51 @@
-import { validate, validateOrReject, ValidationError } from 'class-validator';
-import { SignUpDto } from '../dtos/auth/SignUpDto.js';
-import { AuthService } from '../services/AuthService.js';
+import {
+    wsSignInHandler,
+    wsSignOutHandler,
+    wsSignUpHandler,
+} from '../dtos/auth/ws-handler.js';
 import { Connection } from './connection.js';
-import { SignInDto } from '../dtos/auth/SignInDto.js';
+
+export const HandlerTypes = [
+    'info',
+    'profile',
+    'auth.signout',
+    'auth.signin',
+    'auth.signup',
+] as const;
+export type HandlerType = (typeof HandlerTypes)[number];
 
 export const WsHandlers = {
-    'auth.signUp': {
+    info: {
         auth: false,
-        async handle(conn: Connection, payload: unknown) {
-            const valid = new SignUpDto(payload);
-            await validateOrReject(valid);
-
-            // validation passed
-            const res = await AuthService.signUp(valid);
-            conn.send({
-                type: 'auth.signUp',
-                data: res,
+        async handle(conn) {
+            conn.success({
+                type: 'info.ok',
+                message: 'Info message',
             });
         },
     },
-    'auth.signIn': {
-        auth: false,
-        async handle(conn: Connection, payload: unknown) {
-            const valid = new SignInDto(payload);
-            await validateOrReject(valid);
-
-            // validation passed
-            const res = await AuthService.signIn(valid);
-            conn.send({
-                type: 'auth.signIn',
-                data: res,
+    profile: {
+        auth: true,
+        async handle(conn) {
+            conn.success({
+                type: 'profile.ok',
+                message: 'Profile request successful',
             });
         },
     },
-};
+    'auth.signout': {
+        auth: true,
+        handle: wsSignOutHandler,
+    },
+    'auth.signup': {
+        auth: false,
+        handle: wsSignUpHandler,
+    },
+    'auth.signin': {
+        auth: false,
+        handle: wsSignInHandler,
+    },
+} satisfies Record<
+    HandlerType,
+    { auth: boolean; handle(conn: Connection, payload: unknown): Promise<void> }
+>;

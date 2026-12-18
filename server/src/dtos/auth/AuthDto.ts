@@ -4,12 +4,13 @@ import { SessionDto } from '../session/SessionDto.js';
 
 export class AuthDto {
     @Expose()
-    userId: string;
-
-    @Expose()
-    sessionId: string;
-
-    @Expose()
-    sessionExpiresAt: Date;
-}
+    @Type(()=>UserDto)
+    user: UserDto;
  
+    @Expose()
+    @Type(()=>SessionDto)
+    session: SessionDto;
+
+    @Expose()
+    token: string;
+}

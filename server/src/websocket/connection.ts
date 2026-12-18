@@ -25,6 +25,7 @@ export class ConnectionRegistry {
             this.#removeFrom(this.byUser, conn.user.id, conn);
         }
     }
+    
     sendToUser(userId: string, msg: string) {
         for (const conn of this.byUser.get(userId) ?? []) {
             conn.send(msg);
@@ -62,11 +63,14 @@ export class ConnectionRegistry {
     }
 }
 
+type ConnectionSession = Pick<Session, 'id' | 'expiresAt'>;
+type ConnectionUser = Pick<User, 'id'>;
+
 export class Connection {
     public id: string;
     public ws: WebSocket;
-    public session: Pick<Session, 'id' | 'expiresAt'> | null;
-    public user: Pick<User, 'id'> | null;
+    public session: ConnectionSession | null;
+    public user: ConnectionUser | null;
 
     constructor(
         ws: WebSocket,
@@ -82,7 +86,7 @@ export class Connection {
         return this.session != null;
     }
 
-    authenticate(session: Session, user: User) {
+    authenticate(session: ConnectionSession, user: ConnectionUser) {
         if (this.session) this.logout();
         this.session = { id: session.id, expiresAt: session.expiresAt };
         this.user = { id: user.id };
@@ -99,6 +103,28 @@ export class Connection {
         if (this.ws.readyState === this.ws.OPEN) {
             this.ws.send(JSON.stringify(msg));
         }
+    }
+
+    success(msg: unknown) {
+        this.send(
+            typeof msg === 'object'
+                ? {
+                      ...msg,
+                      ok: true,
+                  }
+                : msg,
+        );
+    }
+
+    fail(msg: unknown) {
+        this.send(
+            typeof msg === 'object'
+                ? {
+                      ...msg,
+                      ok: false,
+                  }
+                : msg,
+        );
     }
 
     close(code: number, reason: string | Buffer) {

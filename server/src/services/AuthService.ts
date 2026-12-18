@@ -36,9 +36,9 @@ export class AuthService {
             });
             await manager.save(session);
             return toInstance(AuthDto, {
-                userId: user.id,
-                sessionId: session.id,
-                sessionExpiresAt: session.expiresAt,
+                user: user,
+                session,
+                token
             });
         });
         return res;
@@ -67,9 +67,9 @@ export class AuthService {
             });
             await manager.save(session);
             return toInstance(AuthDto, {
-                userId: found.id,
-                sessionId: session.id,
-                sessionExpiresAt: session.expiresAt,
+                user: found,
+                token,
+                session,
             });
         });
         return res;

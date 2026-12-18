@@ -21,9 +21,14 @@ import { WsError } from './error.js';
 
 class WsValidMessage {
     constructor(data: any) {
+        // this.id = data.id;
         this.type = data.type;
         this.payload = data.payload;
     }
+
+    // @IsNotEmpty()
+    // id: string;
+
     @IsNotEmpty()
     type: string;
 
@@ -51,8 +56,9 @@ export class WebSocketApplication {
         this.wss.handleUpgrade(request, socket, head, (ws) => {
             const conn = new Connection(ws, this.registry);
             logger.info(`[WEBSOCKET] Client connected: ${conn.id}`);
-            conn.send({
-                type: 'connected',
+            conn.success({
+                type: "connection",
+                message: 'Connected',
                 connectionId: conn.id,
             });
 
@@ -81,30 +87,48 @@ export class WebSocketApplication {
             await validateOrReject(msg);
 
             // validation passed
+            // get handler via type
             const handler = WsHandlers[msg.type as keyof typeof WsHandlers];
             if (handler == null) {
-                conn.send({
-                    type: 'error',
+                conn.fail({
                     message: 'unknown message type',
                 });
                 return;
+            }
+
+            // handle protected requests
+            if (handler.auth !== false) {
+                if (!conn.isAuthenticated) {
+                    return conn.fail({
+                        code: 'unauthenticated',
+                        message: 'Unauthenticated',
+                    });
+                }
+                if (Date.now() >= conn.session!.expiresAt.getTime()) {
+                    return conn.fail({
+                        code: 'unauthenticated',
+                        message: 'session expired',
+                    });
+                }
             }
             await handler.handle(conn, msg.payload);
         } catch (err) {
             logger.error({ err }, 'Message error');
             if (Array.isArray(err) && err[0] instanceof ValidationError) {
-                conn.send({
-                    type: 'error',
+                conn.fail({
                     message: 'Validation failed',
                     errors: formatErrors(err),
                 });
             } else if (err instanceof WsError) {
-                conn.send({
-                    type: 'error',
+                conn.fail({
+                    message: err.message,
+                });
+            } else if (err instanceof Error) {
+                conn.fail({
                     message: err.message,
                 });
             } else {
-                conn.send({
+                conn.fail({
                     type: 'error',
                     message: 'Malformed JSON. Message must be in JSON shape',
                 });
